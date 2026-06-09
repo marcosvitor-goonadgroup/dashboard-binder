@@ -181,7 +181,8 @@ const DashboardContent = () => {
       cpe: totalEngajamento > 0 ? totalInvestimento / totalEngajamento : 0,
       ctr: totalImpressoes > 0 ? (totalCliques / totalImpressoes) * 100 : 0,
       vtr: totalImpressoes > 0 ? (totalVideoCompletions / totalImpressoes) * 100 : 0,
-      taxaEngajamento: totalImpressoes > 0 ? (totalEngajamento / totalImpressoes) * 100 : 0
+      taxaEngajamento: totalImpressoes > 0 ? (totalEngajamento / totalImpressoes) * 100 : 0,
+      viewability: totalImpressoes > 0 ? (totalEngajamento / totalImpressoes) * 100 : 0
     };
   }, [filteredData, selectedCampaign, selectedClient, periodFilter, maxAvailableDate, sevenDaysAgoFromMaxDate]);
 
@@ -212,7 +213,8 @@ const DashboardContent = () => {
       cpe: totalEngajamento > 0 ? totalInvestimento / totalEngajamento : 0,
       ctr,
       vtr,
-      taxaEngajamento
+      taxaEngajamento,
+      viewability: totalImpressoes > 0 ? (totalEngajamento / totalImpressoes) * 100 : 0
     };
   }, [displayData]);
 

@@ -185,7 +185,8 @@ const ClientDashboardContent = ({ slug }: { slug: string }) => {
       cpe: totalEng > 0 ? totalInv / totalEng : 0,
       ctr: totalImp > 0 ? (totalClk / totalImp) * 100 : 0,
       vtr: totalImp > 0 ? (totalVidC / totalImp) * 100 : 0,
-      taxaEngajamento: totalImp > 0 ? (totalEng / totalImp) * 100 : 0
+      taxaEngajamento: totalImp > 0 ? (totalEng / totalImp) * 100 : 0,
+      viewability: totalImp > 0 ? (totalEng / totalImp) * 100 : 0
     };
   }, [clientData, periodFilter, maxAvailableDate, sevenDaysAgoFromMaxDate]);
 
@@ -206,7 +207,8 @@ const ClientDashboardContent = ({ slug }: { slug: string }) => {
       cpe: totalEng > 0 ? totalInv / totalEng : 0,
       ctr: totalImp > 0 ? (totalClk / totalImp) * 100 : 0,
       vtr: totalImp > 0 ? (totalVidC / totalImp) * 100 : 0,
-      taxaEngajamento: totalImp > 0 ? (totalEng / totalImp) * 100 : 0
+      taxaEngajamento: totalImp > 0 ? (totalEng / totalImp) * 100 : 0,
+      viewability: totalImp > 0 ? (totalEng / totalImp) * 100 : 0
     };
   }, [displayData]);
 

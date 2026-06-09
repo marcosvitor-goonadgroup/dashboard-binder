@@ -196,6 +196,7 @@ const PIDashboardContent = ({ clientSlug, campaignSlug, piSlug }: PIDashboardPro
       ctr: totalImp > 0 ? (totalClk / totalImp) * 100 : 0,
       vtr: totalImp > 0 ? (totalVidC / totalImp) * 100 : 0,
       taxaEngajamento: totalImp > 0 ? (totalEng / totalImp) * 100 : 0,
+      viewability: totalImp > 0 ? (totalEng / totalImp) * 100 : 0,
     };
   }, [piData, periodFilter, maxAvailableDate, sevenDaysAgoFromMaxDate]);
 
@@ -217,6 +218,7 @@ const PIDashboardContent = ({ clientSlug, campaignSlug, piSlug }: PIDashboardPro
       ctr: totalImp > 0 ? (totalClk / totalImp) * 100 : 0,
       vtr: totalImp > 0 ? (totalVidC / totalImp) * 100 : 0,
       taxaEngajamento: totalImp > 0 ? (totalEng / totalImp) * 100 : 0,
+      viewability: totalImp > 0 ? (totalEng / totalImp) * 100 : 0,
     };
   }, [displayData]);
 

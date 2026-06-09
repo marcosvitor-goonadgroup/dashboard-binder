@@ -70,6 +70,7 @@ export interface CampaignMetrics {
   ctr: number;
   vtr: number;
   taxaEngajamento: number;
+  viewability: number; // Média de viewability (VA / impressões * 100)
 }
 
 export interface CampaignSummary {

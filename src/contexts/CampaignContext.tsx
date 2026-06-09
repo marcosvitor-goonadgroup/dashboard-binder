@@ -133,7 +133,8 @@ export const CampaignProvider = ({ children }: CampaignProviderProps) => {
       cpe: totals.engajamento > 0 ? totals.investimento / totals.engajamento : 0,
       ctr: totals.impressoes > 0 ? (totals.cliques / totals.impressoes) * 100 : 0,
       vtr: totals.impressoes > 0 ? (dataSet.reduce((acc, row) => acc + row.videoCompletions, 0) / totals.impressoes) * 100 : 0,
-      taxaEngajamento: totals.impressoes > 0 ? (totals.engajamento / totals.impressoes) * 100 : 0
+      taxaEngajamento: totals.impressoes > 0 ? (totals.engajamento / totals.impressoes) * 100 : 0,
+      viewability: totals.impressoes > 0 ? (totals.engajamento / totals.impressoes) * 100 : 0
     };
     return result;
   };

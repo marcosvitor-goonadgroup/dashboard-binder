@@ -155,30 +155,47 @@ const BigNumbers = ({
         )}
       </div>
 
-      {/* Views com VTR */}
+      {/* Views com VTR — ou Viewability (VA) quando views = 0 */}
       <div className="bg-white rounded-lg border border-gray-200 p-3 sm:p-4">
-        <p className="text-[10px] sm:text-xs font-medium text-gray-500 mb-1">
-          Views
-        </p>
-        <p className="text-base sm:text-2xl font-bold text-blue-600 leading-tight">
-          <AnimatedNumber
-            value={metrics.views}
-            formatter={formatNumber}
-            duration={2000}
-          />
-        </p>
-        {comparisonMode === 'previous' && showComparison && previousPeriodMetrics && (
-          <div className="mt-2">
-            <p className="text-xs text-gray-500 mb-1">Views</p>
-            <BenchmarkIndicator
-              value={metrics.views}
-              benchmark={viewsComparison.benchmark}
-              format="number"
-              showComparison={true}
-              hidePercentageDiff={viewsComparison.hidePercentageDiff}
-              compactMode={true}
-            />
-          </div>
+        {metrics.views === 0 ? (
+          <>
+            <p className="text-[10px] sm:text-xs font-medium text-gray-500 mb-1">
+              Viewability
+            </p>
+            <p className="text-base sm:text-2xl font-bold text-blue-600 leading-tight">
+              <AnimatedNumber
+                value={metrics.viewability}
+                formatter={(v) => `${v.toFixed(2)}%`}
+                duration={2000}
+              />
+            </p>
+          </>
+        ) : (
+          <>
+            <p className="text-[10px] sm:text-xs font-medium text-gray-500 mb-1">
+              Views
+            </p>
+            <p className="text-base sm:text-2xl font-bold text-blue-600 leading-tight">
+              <AnimatedNumber
+                value={metrics.views}
+                formatter={formatNumber}
+                duration={2000}
+              />
+            </p>
+            {comparisonMode === 'previous' && showComparison && previousPeriodMetrics && (
+              <div className="mt-2">
+                <p className="text-xs text-gray-500 mb-1">Views</p>
+                <BenchmarkIndicator
+                  value={metrics.views}
+                  benchmark={viewsComparison.benchmark}
+                  format="number"
+                  showComparison={true}
+                  hidePercentageDiff={viewsComparison.hidePercentageDiff}
+                  compactMode={true}
+                />
+              </div>
+            )}
+          </>
         )}
         <div className="mt-2 pt-2 border-t border-gray-100">
           <p className="text-xs text-gray-500 mb-1">VTR</p>
