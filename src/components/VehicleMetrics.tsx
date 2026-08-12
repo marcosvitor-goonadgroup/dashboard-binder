@@ -5,6 +5,7 @@ import logoMoovit from '../images/Moovit_Logo.png';
 import logoCittamobi from '../images/logo_cittamobi.png';
 import logoBibliaOn from '../images/logo_biblia_on.svg';
 import logoDeezer from '../images/deezer_logo.png';
+import logoFlashscore from '../images/logo_flashcore.jpeg';
 
 const vehicleLogoImages: Record<string, string> = {
   'Moovit': logoMoovit,
@@ -12,6 +13,10 @@ const vehicleLogoImages: Record<string, string> = {
   'Biblia On': logoBibliaOn,
   'Bíblia On': logoBibliaOn,
   'Deezer': logoDeezer,
+  'Flashscore': logoFlashscore,
+  'FlashScore': logoFlashscore,
+  'FLASHSCORE': logoFlashscore,
+  'Flash Score': logoFlashscore,
 };
 
 interface VehicleMetricsProps {
