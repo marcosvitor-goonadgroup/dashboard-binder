@@ -14,6 +14,32 @@ const fmt = (n: number) =>
 
 const fmtNum = (n: number) => new Intl.NumberFormat('pt-BR').format(Math.round(n));
 
+// Métrica de entrega de cada modelo de compra.
+// A ordem importa: 'CPCV' contém 'CPC' e 'CPV', então é testado primeiro.
+type VolumeMetric = {
+  contratadoLabel: string;
+  badgeLabel: string;
+  custoLabel: string | null;
+  field: 'impressoesRealizadas' | 'cliquesRealizados' | 'viewsRealizadas' | 'views100Realizadas';
+};
+
+const getVolumeMetric = (tipoDeCompra: string): VolumeMetric | null => {
+  const tipo = tipoDeCompra.toUpperCase();
+  if (tipo.includes('CPCV')) {
+    return { contratadoLabel: 'Views 100% contratadas', badgeLabel: 'Views 100%', custoLabel: 'CPCV Real', field: 'views100Realizadas' };
+  }
+  if (tipo.includes('CPV')) {
+    return { contratadoLabel: 'Views contratadas', badgeLabel: 'Views', custoLabel: 'CPV Real', field: 'viewsRealizadas' };
+  }
+  if (tipo.includes('CPM')) {
+    return { contratadoLabel: 'Impressões contratadas', badgeLabel: 'Impr.', custoLabel: null, field: 'impressoesRealizadas' };
+  }
+  if (tipo.includes('CPC')) {
+    return { contratadoLabel: 'Cliques contratados', badgeLabel: 'Cliques', custoLabel: 'CPC Real', field: 'cliquesRealizados' };
+  }
+  return null;
+};
+
 const PIInfoCard = ({ numeroPi, campaignData = [], defaultExpanded = false }: PIInfoCardProps) => {
   const [piInfo, setPiInfo] = useState<PIInfo[] | null>(null);
   const [loading, setLoading] = useState(false);
@@ -42,9 +68,11 @@ const PIInfoCard = ({ numeroPi, campaignData = [], defaultExpanded = false }: PI
         acc.realizado += item.realInvestment || item.cost;
         acc.impressoes += item.impressions;
         acc.cliques += item.clicks;
+        acc.views += item.videoViews;
+        acc.views100 += item.videoCompletions;
         return acc;
       },
-      { realizado: 0, impressoes: 0, cliques: 0 }
+      { realizado: 0, impressoes: 0, cliques: 0, views: 0, views100: 0 }
     );
   }, [campaignData]);
 
@@ -72,7 +100,7 @@ const PIInfoCard = ({ numeroPi, campaignData = [], defaultExpanded = false }: PI
       }
     });
 
-    const realizadoGrouped = new Map<string, { realizado: number; cliques: number; impressoes: number }>();
+    const realizadoGrouped = new Map<string, { realizado: number; cliques: number; impressoes: number; views: number; views100: number }>();
     campaignData.forEach(item => {
       const key = `${normalizeVehicleName(item.veiculo)}|${item.tipoDeCompra.toUpperCase()}`;
       if (realizadoGrouped.has(key)) {
@@ -80,11 +108,15 @@ const PIInfoCard = ({ numeroPi, campaignData = [], defaultExpanded = false }: PI
         e.realizado += item.realInvestment || item.cost;
         e.cliques += item.clicks;
         e.impressoes += item.impressions;
+        e.views += item.videoViews;
+        e.views100 += item.videoCompletions;
       } else {
         realizadoGrouped.set(key, {
           realizado: item.realInvestment || item.cost,
           cliques: item.clicks,
           impressoes: item.impressions,
+          views: item.videoViews,
+          views100: item.videoCompletions,
         });
       }
     });
@@ -97,6 +129,8 @@ const PIInfoCard = ({ numeroPi, campaignData = [], defaultExpanded = false }: PI
       quantidade: number;
       impressoesRealizadas: number;
       cliquesRealizados: number;
+      viewsRealizadas: number;
+      views100Realizadas: number;
       matchedByVehicle: boolean;
     }> = [];
 
@@ -117,7 +151,7 @@ const PIInfoCard = ({ numeroPi, campaignData = [], defaultExpanded = false }: PI
       }
 
       if (!match && piGrouped.size === 1) {
-        match = { realizado: totaisRealizados.realizado, cliques: totaisRealizados.cliques, impressoes: totaisRealizados.impressoes };
+        match = { ...totaisRealizados };
       }
 
       resultado.push({
@@ -128,6 +162,8 @@ const PIInfoCard = ({ numeroPi, campaignData = [], defaultExpanded = false }: PI
         quantidade: piData.quantidade,
         impressoesRealizadas: match?.impressoes ?? 0,
         cliquesRealizados: match?.cliques ?? 0,
+        viewsRealizadas: match?.views ?? 0,
+        views100Realizadas: match?.views100 ?? 0,
         matchedByVehicle,
       });
     });
@@ -258,12 +294,12 @@ const PIInfoCard = ({ numeroPi, campaignData = [], defaultExpanded = false }: PI
             <p className="text-xs font-medium text-gray-500 mb-3">Detalhamento por Veículo</p>
             <div className="space-y-4">
               {veiculacaoPorVeiculoTipo.map((item, index) => {
-                const isCPM = item.tipoDeCompra.toUpperCase().includes('CPM');
-                const isCPC = item.tipoDeCompra.toUpperCase().includes('CPC');
+                const volumeMetric = getVolumeMetric(item.tipoDeCompra);
+                const showVolume = !!volumeMetric && item.quantidade > 0;
                 const pacingPrevisto = item.previsto * (pacingExpected?.percentElapsed ?? 1);
                 const investOk = item.realizado >= pacingPrevisto;
 
-                const volumeRealizado = isCPM ? item.impressoesRealizadas : isCPC ? item.cliquesRealizados : 0;
+                const volumeRealizado = volumeMetric ? item[volumeMetric.field] : 0;
                 const volumePacingPrevisto = item.quantidade * (pacingExpected?.percentElapsed ?? 1);
                 const volumePercent = item.quantidade > 0 ? Math.min((volumeRealizado / item.quantidade) * 100, 100) : 0;
                 const volumePacingPercent = item.quantidade > 0 ? Math.min((volumePacingPrevisto / item.quantidade) * 100, 100) : 0;
@@ -280,9 +316,9 @@ const PIInfoCard = ({ numeroPi, campaignData = [], defaultExpanded = false }: PI
                         <span className={`px-2 py-0.5 text-xs font-semibold rounded-lg ${investOk ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
                           {investOk ? '✓ Invest.' : '! Invest.'}
                         </span>
-                        {(isCPM || isCPC) && item.quantidade > 0 && (
+                        {showVolume && (
                           <span className={`px-2 py-0.5 text-xs font-semibold rounded-lg ${volumeOk ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
-                            {volumeOk ? `✓ ${isCPM ? 'Impr.' : 'Cliques'}` : `! ${isCPM ? 'Impr.' : 'Cliques'}`}
+                            {volumeOk ? `✓ ${volumeMetric.badgeLabel}` : `! ${volumeMetric.badgeLabel}`}
                           </span>
                         )}
                       </div>
@@ -309,11 +345,11 @@ const PIInfoCard = ({ numeroPi, campaignData = [], defaultExpanded = false }: PI
                       </div>
                     </div>
 
-                    {(isCPM || isCPC) && item.quantidade > 0 && (
+                    {showVolume && (
                       <div>
                         <div className="flex justify-between items-center mb-1">
                           <p className="text-xs text-gray-500">
-                            {isCPM ? 'Impressões' : 'Cliques'} contratados:{' '}
+                            {volumeMetric.contratadoLabel}:{' '}
                             <span className="font-medium text-gray-700">{fmtNum(item.quantidade)}</span>
                           </p>
                           <p className="text-xs font-medium text-gray-600">
@@ -339,9 +375,9 @@ const PIInfoCard = ({ numeroPi, campaignData = [], defaultExpanded = false }: PI
                             {' '}— linha laranja na barra
                           </p>
                         )}
-                        {isCPC && item.realizado > 0 && item.cliquesRealizados > 0 && (
+                        {volumeMetric.custoLabel && item.realizado > 0 && volumeRealizado > 0 && (
                           <p className="text-xs text-gray-500 mt-1">
-                            CPC Real: {fmt(item.realizado / item.cliquesRealizados)}
+                            {volumeMetric.custoLabel}: {fmt(item.realizado / volumeRealizado)}
                           </p>
                         )}
                       </div>

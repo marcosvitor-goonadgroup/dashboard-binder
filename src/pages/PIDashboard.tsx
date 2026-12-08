@@ -188,7 +188,7 @@ const PIDashboardContent = ({ clientSlug, campaignSlug, piSlug }: PIDashboardPro
     const totalVidC = prev.reduce((s, i) => s + i.videoCompletions, 0);
     return {
       investimento: totalInv, investimentoReal: 0,
-      impressoes: totalImp, cliques: totalClk, views: totalVid, engajamento: totalEng,
+      impressoes: totalImp, cliques: totalClk, views: totalVid, views100: totalVidC, engajamento: totalEng,
       cpm: totalImp > 0 ? (totalInv / totalImp) * 1000 : 0,
       cpc: totalClk > 0 ? totalInv / totalClk : 0,
       cpv: totalVid > 0 ? totalInv / totalVid : 0,
@@ -210,7 +210,7 @@ const PIDashboardContent = ({ clientSlug, campaignSlug, piSlug }: PIDashboardPro
     const totalVidC = displayData.reduce((s, i) => s + i.videoCompletions, 0);
     return {
       investimento: totalInv, investimentoReal: totalInvR,
-      impressoes: totalImp, cliques: totalClk, views: totalVid, engajamento: totalEng,
+      impressoes: totalImp, cliques: totalClk, views: totalVid, views100: totalVidC, engajamento: totalEng,
       cpm: totalImp > 0 ? (totalInv / totalImp) * 1000 : 0,
       cpc: totalClk > 0 ? totalInv / totalClk : 0,
       cpv: totalVid > 0 ? totalInv / totalVid : 0,

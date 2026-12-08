@@ -14,12 +14,13 @@ interface ImpressionsChartProps {
   sevenDaysAgoFromMaxDate?: Date; // 7 dias atrás a partir da data máxima
 }
 
-type MetricType = 'impressoes' | 'cliques' | 'views' | 'engajamento' | 'ctr' | 'vtr' | 'taxaEngajamento';
+type MetricType = 'impressoes' | 'cliques' | 'views' | 'views100' | 'engajamento' | 'ctr' | 'vtr' | 'taxaEngajamento';
 
 const metricOptions = [
   { value: 'impressoes', label: 'Impressões', type: 'count', color: '#0ea5e9' },
   { value: 'cliques', label: 'Cliques', type: 'count', color: '#8b5cf6' },
   { value: 'views', label: 'Views', type: 'count', color: '#10b981' },
+  { value: 'views100', label: 'Views 100%', type: 'count', color: '#0f766e' },
   { value: 'engajamento', label: 'Engajamento', type: 'count', color: '#f59e0b' },
   { value: 'ctr', label: 'CTR', type: 'percentage', color: '#ef4444' },
   { value: 'vtr', label: 'VTR', type: 'percentage', color: '#ec4899' },
@@ -35,7 +36,13 @@ const ImpressionsChart = ({
   maxAvailableDate: propMaxAvailableDate,
   sevenDaysAgoFromMaxDate: propSevenDaysAgoFromMaxDate
 }: ImpressionsChartProps) => {
-  const [selectedMetrics, setSelectedMetrics] = useState<MetricType[]>(['impressoes']);
+  // Métrica inicial: Impressões. Se a entrega não tem impressões mas tem Views 100%
+  // (ex.: CPCV do Dailymotion), começa em Views 100% para o gráfico não ficar zerado.
+  const [selectedMetrics, setSelectedMetrics] = useState<MetricType[]>(() => {
+    const hasImpressions = data.some(item => item.impressions > 0);
+    const hasViews100 = data.some(item => item.videoCompletions > 0);
+    return !hasImpressions && hasViews100 ? ['views100'] : ['impressoes'];
+  });
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
   // Usa a data máxima disponível passada como prop, ou calcula localmente como fallback
@@ -90,6 +97,7 @@ const ImpressionsChart = ({
         investimento,
         cliques,
         views,
+        views100: videoCompletions,
         engajamento,
         cpm: totalImpressions > 0 ? (investimento / totalImpressions) * 1000 : 0,
         cpc: cliques > 0 ? investimento / cliques : 0,
@@ -153,6 +161,7 @@ const ImpressionsChart = ({
         impressoes_anterior: item.impressoes,
         cliques_anterior: item.cliques,
         views_anterior: item.views,
+        views100_anterior: item.views100,
         engajamento_anterior: item.engajamento,
         ctr_anterior: item.ctr,
         vtr_anterior: item.vtr,
@@ -161,6 +170,7 @@ const ImpressionsChart = ({
         impressoes: undefined,
         cliques: undefined,
         views: undefined,
+        views100: undefined,
         engajamento: undefined,
         ctr: undefined,
         vtr: undefined,
@@ -174,6 +184,7 @@ const ImpressionsChart = ({
         impressoes: item.impressoes,
         cliques: item.cliques,
         views: item.views,
+        views100: item.views100,
         engajamento: item.engajamento,
         ctr: item.ctr,
         vtr: item.vtr,
@@ -183,6 +194,7 @@ const ImpressionsChart = ({
         impressoes_anterior: undefined,
         cliques_anterior: undefined,
         views_anterior: undefined,
+        views100_anterior: undefined,
         engajamento_anterior: undefined,
         ctr_anterior: undefined,
         vtr_anterior: undefined,
@@ -432,6 +444,8 @@ const ImpressionsChart = ({
                   dataKey={metric}
                   stroke="none"
                   fill={`url(#gradient-${metric})`}
+                  legendType="none"
+                  tooltipType="none"
                   isAnimationActive={true}
                   animationDuration={300}
                   animationEasing="ease-in-out"
@@ -455,6 +469,8 @@ const ImpressionsChart = ({
                   dataKey={`${metric}_anterior`}
                   stroke="none"
                   fill={`url(#gradient-${metric}-anterior)`}
+                  legendType="none"
+                  tooltipType="none"
                   isAnimationActive={true}
                   animationDuration={300}
                   animationEasing="ease-in-out"

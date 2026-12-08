@@ -62,6 +62,7 @@ export interface CampaignMetrics {
   impressoes: number;
   cliques: number;
   views: number;
+  views100?: number; // Views 100% (video completions) — entrega de CPCV
   engajamento: number;
   cpm: number;
   cpc: number;

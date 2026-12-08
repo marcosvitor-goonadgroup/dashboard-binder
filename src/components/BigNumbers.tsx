@@ -71,7 +71,7 @@ const BigNumbers = ({
   // Helper para calcular comparação com período anterior
   const getComparisonData = (_currentValue: number, metric: keyof CampaignMetrics) => {
     if (comparisonMode === 'previous' && previousPeriodMetrics) {
-      const previousValue = previousPeriodMetrics[metric] as number;
+      const previousValue = (previousPeriodMetrics[metric] as number | undefined) ?? 0;
       return {
         benchmark: previousValue,
         hidePercentageDiff: false // Mostra a % de diferença quando comparando com período anterior
@@ -90,6 +90,15 @@ const BigNumbers = ({
   const investimentoComparison = getComparisonData(metrics.investimento, 'investimento');
   const impressoesComparison = getComparisonData(metrics.impressoes, 'impressoes');
   const viewsComparison = getComparisonData(metrics.views, 'views');
+  const views100Comparison = getComparisonData(metrics.views100 ?? 0, 'views100');
+
+  // Qual métrica o card de Views exibe:
+  // - Views (video view) quando houver
+  // - Views 100% quando só houver views completas (ex.: entregas CPCV sem impressões/views)
+  // - Viewability (VA) caso contrário
+  const views100 = metrics.views100 ?? 0;
+  const viewsCardMode: 'views' | 'views100' | 'viewability' =
+    metrics.views > 0 ? 'views' : views100 > 0 ? 'views100' : 'viewability';
   const vtrComparison = getComparisonData(metrics.vtr, 'vtr');
   const engajamentoComparison = getComparisonData(metrics.engajamento, 'engajamento');
   const taxaEngajamentoComparison = getComparisonData(metrics.taxaEngajamento, 'taxaEngajamento');
@@ -155,9 +164,35 @@ const BigNumbers = ({
         )}
       </div>
 
-      {/* Views com VTR — ou Viewability (VA) quando views = 0 */}
+      {/* Views com VTR — ou Views 100% / Viewability (VA) quando views = 0 */}
       <div className="bg-white rounded-lg border border-gray-200 p-3 sm:p-4">
-        {metrics.views === 0 ? (
+        {viewsCardMode === 'views100' ? (
+          <>
+            <p className="text-[10px] sm:text-xs font-medium text-gray-500 mb-1">
+              Views 100%
+            </p>
+            <p className="text-base sm:text-2xl font-bold text-blue-600 leading-tight">
+              <AnimatedNumber
+                value={views100}
+                formatter={formatNumber}
+                duration={2000}
+              />
+            </p>
+            {comparisonMode === 'previous' && showComparison && previousPeriodMetrics && (
+              <div className="mt-2">
+                <p className="text-xs text-gray-500 mb-1">Views 100%</p>
+                <BenchmarkIndicator
+                  value={views100}
+                  benchmark={views100Comparison.benchmark}
+                  format="number"
+                  showComparison={true}
+                  hidePercentageDiff={views100Comparison.hidePercentageDiff}
+                  compactMode={true}
+                />
+              </div>
+            )}
+          </>
+        ) : viewsCardMode === 'viewability' ? (
           <>
             <p className="text-[10px] sm:text-xs font-medium text-gray-500 mb-1">
               Viewability
